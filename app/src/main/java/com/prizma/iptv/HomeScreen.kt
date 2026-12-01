@@ -182,7 +182,7 @@ internal fun playLiveList(
         urls = ArrayList(slice.map { "$host/live/$user/$pass/${it.id}.$ext" }),
         titles = ArrayList(slice.map { it.name }),
         ids = ArrayList(slice.map { it.id }),
-        icons = ArrayList(slice.map { "" }),
+        icons = ArrayList(slice.map { it.icon }),
         exts = ArrayList(slice.map { ext }),
         startIndex = startIdx,
         section = Section.LIVE.name,

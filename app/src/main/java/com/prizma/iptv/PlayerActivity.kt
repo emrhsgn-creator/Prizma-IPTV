@@ -750,11 +750,23 @@ fun PlayerScreen(
 
     LaunchedEffect(Unit) {
         if (startAt > 0) notice = "Kaldığın yerden devam ediliyor"
+        var lastLiveId = ""
         while (true) {
             delay(10_000)
             val i = player.currentMediaItemIndex
             val d = player.duration
-            if (resumable && d > 0) {
+            if (live) {
+                // Canli kanallar resumable=false aciliyor ve sureleri yok;
+                // eski kosul (resumable && d > 0) yuzunden Son Izlenenler'e
+                // hic dusmuyorlardi. En az 10 sn oynayan kanali bir kez kaydet.
+                val id = idAt(i)
+                if (player.isPlaying && id != lastLiveId) {
+                    lastLiveId = id
+                    Store.record(
+                        ctx, section, id, titleAt(i), iconAt(i), extAt(i), 0L, 0L
+                    )
+                }
+            } else if (resumable && d > 0) {
                 // Store gecmisi bellekte tutuyor ve diske arka planda yaziyor;
                 // bu cagri artik ana is parcacigini bloklamiyor, ayrica is
                 // parcacigi degistirmeye de gerek kalmiyor.
@@ -1045,7 +1057,7 @@ fun PlayerScreen(
         onDispose {
             val i = player.currentMediaItemIndex
             val d = player.duration
-            if (resumable && d > 0) {
+            if (!live && resumable && d > 0) {
                 Store.record(
                     ctx, section, idAt(i), titleAt(i), iconAt(i), extAt(i),
                     player.currentPosition, d
